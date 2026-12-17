@@ -1,6 +1,6 @@
 # AI Engineer — Chatbot FAQ YusufTech
 
-## Masalah dan tujuan UMKM
+## Masalah dan tujuan
 
 Pelanggan layanan hosting perlu mendapat jawaban cepat untuk pertanyaan berulang tentang harga, domain, panel, dan penggunaan layanan. Chatbot ini mencari FAQ yang paling sesuai, mengembalikan jawaban dari knowledge base, dan mengalihkan pertanyaan yang di luar cakupan atau memerlukan keputusan pemilik usaha ke WhatsApp Owner.
 
