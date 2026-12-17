@@ -134,6 +134,18 @@ export function createCustomerOrderFlow({
     return { ...product, ...mapped };
   };
 
+  function checkDomainAvailability(domainName) {
+    const normalized = typeof domainName === 'string' ? domainName.trim().toLowerCase() : '';
+    if (!DOMAIN.test(normalized)) throw fail(422, 'Masukkan nama domain lengkap yang valid, misalnya tokoku.id.');
+    const now = Date.now();
+    const unavailable = db.services.some((service) => {
+      if (String(service.domain_name || '').trim().toLowerCase() !== normalized) return false;
+      if (['cancelled', 'canceled', 'terminated', 'expired'].includes(String(service.status || '').toLowerCase())) return false;
+      return !service.current_period_end || Date.parse(service.current_period_end) > now;
+    });
+    return { domainName: normalized, available: !unavailable };
+  }
+
   async function createOrder(body, orderId, customerToken = '') {
     const tokenPayload = customerToken ? verifyCustomerToken(customerToken) : null;
     if (customerToken && !tokenPayload) throw fail(401, 'Sesi customer berakhir. Silakan masuk kembali.');
@@ -155,6 +167,9 @@ export function createCustomerOrderFlow({
     if (!EMAIL.test(email) || email.length > 254) throw fail(422, 'Alamat email tidak valid.');
     if (product.type === 'domain' && !DOMAIN.test(domainName)) {
       throw fail(422, 'Masukkan nama domain lengkap yang valid, misalnya tokoku.id.');
+    }
+    if (product.type === 'domain' && !checkDomainAvailability(domainName).available) {
+      throw fail(409, 'Alamat domain sudah tersedia.');
     }
     if (product.type === 'hosting' && domainName && !DOMAIN.test(domainName)) {
       throw fail(422, 'Masukkan nama domain lengkap yang valid, misalnya tokoku.id.');
@@ -643,6 +658,7 @@ export function createCustomerOrderFlow({
   }
 
   return {
+    checkDomainAvailability,
     catalog: () => db.packages.map(toProduct),
     createOrder,
     getOrder,

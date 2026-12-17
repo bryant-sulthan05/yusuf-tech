@@ -467,6 +467,7 @@ route('post', `${V}/auth/login`, ({ body: b }) => {
   return { token: `${payload}.${sign(payload)}`, email: env.ADMIN_EMAIL };
 });
 route('get', `${V}/catalog`, () => customerOrderFlow.catalog());
+route('get', `${V}/domain-availability`, ({ query }) => customerOrderFlow.checkDomainAvailability(query.domain));
 route('post', `${V}/customer/login`, ({ body }) => customerOrderFlow.login(body?.email, body?.password));
 route('post', `${V}/customer/activation/request`, ({ body }) => customerOrderFlow.requestLegacyAccountActivation(body?.email));
 route('post', `${V}/customer/activation/verify`, ({ body }) => customerOrderFlow.activateLegacyAccount(body?.email, body?.code, body?.password));

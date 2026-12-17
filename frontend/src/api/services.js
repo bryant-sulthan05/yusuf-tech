@@ -46,6 +46,7 @@ export const svc = {
     headers: { 'X-Checkout-Secret': checkoutSecret },
   }),
   catalog: () => customerGet(`${V1}/catalog`),
+  checkDomainAvailability: (domain) => customerGet(`${V1}/domain-availability`, { params: { domain } }),
   customerLogin: (email, password) => customerPost(`${V1}/customer/login`, { email, password }),
   requestCustomerPasswordReset: (email) => customerPost(`${V1}/customer/password-reset/request`, { email }),
   resetCustomerPassword: (email, code, password) => customerPost(`${V1}/customer/password-reset/verify`, { email, code, password }),

@@ -148,6 +148,8 @@ export default function Pembayaran() {
   const [signedInCustomer, setSignedInCustomer] = useState(null);
   const [checkingCustomerSession, setCheckingCustomerSession] = useState(Boolean(customerAuth.get()));
   const [domainName, setDomainName] = useState('');
+  const [domainAvailability, setDomainAvailability] = useState(null);
+  const [checkingDomain, setCheckingDomain] = useState(false);
   const [accountTab, setAccountTab] = useState('new'); // 'new' | 'existing'
   const [paymentMethod, setPaymentMethod] = useState('all');
   const [account, setAccount] = useState({
@@ -168,6 +170,7 @@ export default function Pembayaran() {
   const domainValid = domainRequired
     ? DOMAIN_REGEX.test(cleanDomainName)
     : !cleanDomainName || DOMAIN_REGEX.test(cleanDomainName);
+  const domainAvailable = !cleanDomainName || domainAvailability?.domainName !== cleanDomainName || domainAvailability.available;
 
   const activeEmail = accountTab === 'new' ? account.email.trim() : existingAccount.email.trim();
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(activeEmail);
@@ -175,10 +178,10 @@ export default function Pembayaran() {
     ? account.password.length >= 8
     : existingAccount.password.length >= 8;
   const accountValid = signedInCustomer
-    ? Boolean(selectedProduct && domainValid)
+    ? Boolean(selectedProduct && domainValid && domainAvailable && !checkingDomain)
     : accountTab === 'new'
-      ? Boolean(selectedProduct && account.name.trim() && emailValid && passwordValid && domainValid)
-      : Boolean(selectedProduct && emailValid && passwordValid && domainValid);
+      ? Boolean(selectedProduct && account.name.trim() && emailValid && passwordValid && domainValid && domainAvailable && !checkingDomain)
+      : Boolean(selectedProduct && emailValid && passwordValid && domainValid && domainAvailable && !checkingDomain);
   const totalAmount = selectedProduct?.priceStart || 0;
 
   useEffect(() => {
@@ -198,6 +201,26 @@ export default function Pembayaran() {
     });
     return () => { active = false; };
   }, [initialProduct, initialProductId]);
+
+  useEffect(() => {
+    setDomainAvailability(null);
+    if (!DOMAIN_REGEX.test(cleanDomainName)) {
+      setCheckingDomain(false);
+      return undefined;
+    }
+    let active = true;
+    setCheckingDomain(true);
+    const timer = setTimeout(() => {
+      svc.checkDomainAvailability(cleanDomainName).then((result) => {
+        if (active) setDomainAvailability(result);
+      }).catch(() => {
+        if (active) setDomainAvailability({ domainName: cleanDomainName, available: false, error: true });
+      }).finally(() => {
+        if (active) setCheckingDomain(false);
+      });
+    }, 350);
+    return () => { active = false; clearTimeout(timer); };
+  }, [cleanDomainName]);
 
   useEffect(() => {
     if (!customerAuth.get()) { setCheckingCustomerSession(false); return undefined; }
@@ -258,6 +281,18 @@ export default function Pembayaran() {
     }
     if (!domainValid) {
       setNotice({ tone: 'error', text: 'Masukkan domain lengkap yang valid, misalnya tokoku.id.' });
+      return;
+    }
+    if (cleanDomainName && (domainAvailability?.domainName !== cleanDomainName || checkingDomain)) {
+      setNotice({ tone: 'info', text: 'Tunggu sampai pengecekan domain selesai.' });
+      return;
+    }
+    if (cleanDomainName && domainAvailability?.error) {
+      setNotice({ tone: 'error', text: 'Domain belum dapat diperiksa. Coba lagi.' });
+      return;
+    }
+    if (cleanDomainName && !domainAvailability.available) {
+      setNotice({ tone: 'error', text: 'Alamat domain sudah tersedia.' });
       return;
     }
     if (!accountValid) {
@@ -415,9 +450,17 @@ export default function Pembayaran() {
                     required={domainRequired}
                     helperText={domainName && !domainValid
                       ? 'Masukkan domain lengkap yang valid, misalnya tokoku.id.'
-                      : domainRequired
-                        ? 'Registrasi domain diproses manual pada mode percobaan ini.'
-                        : 'Untuk hosting, boleh dikosongkan atau isi domain yang sudah kamu miliki.'}
+                      : checkingDomain
+                        ? 'Memeriksa domain...'
+                        : domainAvailability?.domainName === cleanDomainName && domainAvailability.error
+                          ? 'Domain belum dapat diperiksa. Coba lagi.'
+                          : domainAvailability?.domainName === cleanDomainName && !domainAvailability.available
+                            ? 'Alamat domain sudah tersedia.'
+                            : domainAvailability?.domainName === cleanDomainName
+                              ? 'Domain belum terdaftar dan dapat dipesan.'
+                              : domainRequired
+                                ? 'Registrasi domain diproses manual pada mode percobaan ini.'
+                                : 'Untuk hosting, boleh dikosongkan atau isi domain yang sudah kamu miliki.'}
                     fullWidth
                   />
                 </Paper>
