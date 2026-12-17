@@ -8,11 +8,12 @@ venv/
 .ipynb_checkpoints/
 .DS_Store
 
-# Local environment files; keep example templates versioned.
+# Local environment files, including example templates.
 .env
 .env.*
-!.env.example
 !.env.*.example
+.env.example
+**/.env.example
 
 # Private keys and local credentials.
 credentials/
