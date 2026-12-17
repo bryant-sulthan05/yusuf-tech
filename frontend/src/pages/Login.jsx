@@ -13,7 +13,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  if (auth.get()) return <Navigate to="/" replace />;
+  if (auth.get()) return <Navigate to="/admin" replace />;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -21,7 +21,7 @@ export default function Login() {
     try {
       const { token } = await svc.login(form.email.trim(), form.password);
       auth.set(token);
-      nav('/', { replace: true });
+      nav('/admin', { replace: true });
     } catch (err) {
       setError(errMsg(err));
     } finally {

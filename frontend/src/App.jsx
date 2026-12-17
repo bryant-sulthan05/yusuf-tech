@@ -24,10 +24,11 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/" element={<CustomerPortal />} />
       <Route path="/customer" element={<CustomerPortal />} />
       <Route path="/customer/account" element={<CustomerAccount />} />
       <Route path="/pembayaran" element={<Pembayaran />} />
-      <Route element={<RequireAuth><Layout /></RequireAuth>}>
+      <Route path="/admin" element={<RequireAuth><Layout /></RequireAuth>}>
         <Route index element={<Dashboard />} />
         <Route path="invoice" element={<Invoice />} />
         <Route path="pelanggan" element={<Pelanggan />} />
@@ -37,8 +38,9 @@ export default function App() {
         <Route path="produk" element={<Produk />} />
         <Route path="prediksi" element={<Prediksi />} />
         <Route path="pengaturan" element={<Pengaturan />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

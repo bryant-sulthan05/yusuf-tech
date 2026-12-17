@@ -23,11 +23,11 @@ import { useThemeMode } from './ThemeModeProvider';
 
 const DRAWER_WIDTH = 240;
 const NAV = [
-  ['/', 'Dashboard', DashboardOutlinedIcon], ['/invoice', 'Invoice', DescriptionOutlinedIcon], ['/pelanggan', 'Pelanggan & Paket', PeopleOutlineIcon],
-  ['/pengingat', 'Pengingat & Suspend', NotificationsActiveOutlinedIcon], ['/chatbot', 'Chatbot WhatsApp', ChatBubbleOutlineIcon],
-  ['/faq', 'Kelola FAQ', MenuBookOutlinedIcon],
-  ['/produk', 'Produk', Inventory2OutlinedIcon],
-  ['/prediksi', 'Prediksi (Side Quest)', TrendingUpIcon], ['/pengaturan', 'Pengaturan', SettingsOutlinedIcon],
+  ['/admin', 'Dashboard', DashboardOutlinedIcon], ['/admin/invoice', 'Invoice', DescriptionOutlinedIcon], ['/admin/pelanggan', 'Pelanggan & Paket', PeopleOutlineIcon],
+  ['/admin/pengingat', 'Pengingat & Suspend', NotificationsActiveOutlinedIcon], ['/admin/chatbot', 'Chatbot WhatsApp', ChatBubbleOutlineIcon],
+  ['/admin/faq', 'Kelola FAQ', MenuBookOutlinedIcon],
+  ['/admin/produk', 'Produk', Inventory2OutlinedIcon],
+  ['/admin/prediksi', 'Prediksi (Side Quest)', TrendingUpIcon], ['/admin/pengaturan', 'Pengaturan', SettingsOutlinedIcon],
 ];
 
 const paperSx = { boxSizing: 'border-box', bgcolor: 'background.paper', borderRight: 1, borderColor: 'divider' };
@@ -48,7 +48,7 @@ export default function Layout() {
       <List disablePadding sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
         {NAV.map(([to, label, Icon]) => (
           <ListItemButton
-            key={to} component={NavLink} to={to} end={to === '/'}
+            key={to} component={NavLink} to={to} end={to === '/admin'}
             sx={{ borderRadius: 1, py: 1.25, px: 1.25, '&:hover': { bgcolor: 'action.hover' }, '&.active': { bgcolor: (t) => t.palette.hd } }}
           >
             <ListItemIcon sx={{ minWidth: 30, color: 'inherit' }}><Icon sx={{ fontSize: 18 }} /></ListItemIcon>
