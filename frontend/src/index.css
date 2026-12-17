@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f2f1ed;
+  --sf: #f8f7f4;
+  --tx: #30302d;
+  --mu: #85837c;
+  --bd: #e6e4de;
+  --hd: #eeece7;
+  --ac: #18181b;
+  --ac-tx: #ffffff;
+  --l2: #a1a1aa;
+  --g-bg: #dcfce7;
+  --g-tx: #166534;
+  --y-bg: #fef3c7;
+  --y-tx: #92400e;
+  --r-bg: #fee2e2;
+  --r-tx: #991b1b;
+  --b-bg: #dbeafe;
+  --b-tx: #1e40af;
+}
+
+.dark {
+  --bg: #0b0b0c;
+  --sf: #161618;
+  --tx: #f4f4f5;
+  --mu: #a1a1aa;
+  --bd: #2a2a2e;
+  --hd: #1d1d20;
+  --l2: #71717a;
+  --g-bg: #14301f;
+  --g-tx: #86efac;
+  --y-bg: #3a2e0e;
+  --y-tx: #fcd34d;
+  --r-bg: #3b1414;
+  --r-tx: #fca5a5;
+  --b-bg: #14264a;
+  --b-tx: #93c5fd;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
