@@ -27,7 +27,7 @@ npm run build            # hasil di dist/
 |---|---|
 | `VITE_USE_MOCK=false` (default) | Fitur admin, chatbot, dan FAQ memakai backend Express dan database. |
 | `VITE_USE_MOCK=true` | Fitur admin, chatbot, dan FAQ memakai adapter tiruan (`src/api/mock.js`) di localStorage. Pembayaran publik tetap menghubungi backend. |
-| `VITE_USE_MOCK=false` + `VITE_API_URL=https://...` | Request dikirim ke backend Express sungguhan. |
+| `VITE_USE_MOCK=false` + `VITE_API_URL=https://cloud-api.yusufghazali.com` | Request dikirim ke backend Express sungguhan. |
 
 Mode backend sungguhan memerlukan login admin untuk fitur chatbot dan FAQ. Jalankan backend di folder `../backend`.
 
@@ -61,7 +61,7 @@ Respons sukses `{ "status": "success", "data": ... }`; gagal `{ "status": "fail"
 | GET | `/api/v1/predictions` | Data Science: `[{customerId,name,riskScore,level,reason}]` |
 
 ## Deploy (Netlify / Cloudflare Pages)
-Build command `npm run build`, publish directory `dist`. `public/_redirects` sudah ada untuk SPA routing. Set `VITE_CHATBOT_API_URL` ke URL backend chatbot yang dapat dijangkau dari browser. Atur `VITE_API_URL` & `VITE_USE_MOCK=false` hanya jika seluruh endpoint backend sudah tersedia.
+Build command `npm run build`, publish directory `dist`. `public/_redirects` sudah ada untuk SPA routing. URL default `VITE_API_URL` dan `VITE_CHATBOT_API_URL` adalah `https://cloud-api.yusufghazali.com`. Atur `VITE_USE_MOCK=false` agar request dikirim ke backend sungguhan.
 
 ## Struktur
 ```
