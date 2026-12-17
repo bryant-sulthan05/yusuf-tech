@@ -1,22 +1,84 @@
-# AI Engineer (RAG FAQ)
+# AI Engineer — Chatbot FAQ YusufTech
 
-Backend chatbot memakai retriever JavaScript di `rag.js` / `ragEngine.js`. Data runtime di `ragData.js` dibuat dari workbook aktif `../data-science/Dataset_RAG_FAQ_revisi_terbaru.xlsx`.
+## Masalah dan tujuan
 
-Implementasi ini menggunakan BM25, 271 pertanyaan train, kamus normalisasi slang, koreksi typo, subject guard, threshold confidence yang dikalibrasi dari data train, serta routing `ALERT-01` dan `ALERT-02`. Jawaban FAQ diambil langsung dari knowledge base (ekstraktif), sehingga aplikasi tidak membutuhkan API key atau layanan generatif.
+Pelanggan layanan hosting perlu mendapat jawaban cepat untuk pertanyaan berulang tentang harga, domain, panel, dan penggunaan layanan. Chatbot ini mencari FAQ yang paling sesuai, mengembalikan jawaban dari knowledge base, dan mengalihkan pertanyaan yang di luar cakupan atau memerlukan keputusan pemilik usaha ke WhatsApp Owner.
 
-Runtime aplikasi tetap Node.js. Dependensi Python dalam ZIP, termasuk PySastrawi dan Gemini, tidak dijalankan oleh backend website.
+## Sumber data
 
-Jalankan `npm test` dari folder ini untuk menguji retrieval termasuk seluruh 88 pertanyaan FAQ test dan 18 contoh alert test dari workbook.
+Sumber FAQ adalah workbook internal yang disediakan tim Data Science. Workbook memuat knowledge base, variasi pertanyaan dengan label `train`/`test`, contoh pertanyaan di luar konteks, alert, dan kamus slang.
 
-## Perbandingan konfigurasi retriever Python
+Ada dua salinan workbook yang digunakan proyek:
 
-Evaluasi berikut dijalankan pada workbook aktif `chatbot-service/Dataset_RAG_FAQ_revisi_terbaru.xlsx`. Indeks dibangun dari 290 variasi `train` dan knowledge base; 88 variasi `test` hanya dipakai untuk evaluasi. Kedua konfigurasi memakai preprocessing, augmentasi, dan data yang sama. Metrik mengukur retrieval FAQ, bukan kualitas teks jawaban Gemini.
+- `../data-science/Dataset_RAG_FAQ_revisi_terbaru.xlsx` menjadi sumber `ragData.js` untuk retriever JavaScript yang dipakai backend website secara default. Workbook ini tercatat berisi 18 FAQ, 271 variasi train, 88 variasi test, serta 18 contoh alert test.
+- `chatbot-service/Dataset_RAG_FAQ_revisi_terbaru.xlsx` digunakan layanan Python dan skrip evaluasi konfigurasi TF-IDF. Salinan ini berisi 19 FAQ, 290 variasi train, dan 88 variasi test.
+
+Kedua salinan belum selaras. Angka evaluasi Python di bawah hanya berlaku untuk workbook di `chatbot-service`. Asal pengumpulan data FAQ dan izin penggunaannya belum dijelaskan lebih lanjut di repository; lengkapi keterangan ini bersama tim Data Science sebelum publikasi.
+
+Tidak ada dataset eksternal yang digunakan oleh retriever. Dependensi utama yang tercatat ada di `chatbot-service/requirements.txt` (FastAPI, scikit-learn, pandas, Sastrawi, dan pustaka pendukung); layanan generatif menggunakan Gemini API secara opsional.
+
+## Model dan alur pemrosesan
+
+Website secara default menggunakan retriever BM25 di `rag.js`/`ragEngine.js`. Ini adalah pencarian FAQ berbasis teks, bukan model klasifikasi yang dilatih dengan parameter neural. Sistem memilih FAQ berdasarkan skor kecocokan, lalu mengembalikan jawaban dari knowledge base secara ekstraktif. Subject guard, threshold confidence, dan routing alert menangani pertanyaan yang tidak cukup cocok atau perlu eskalasi.
+
+Layanan Python di `chatbot-service/chatbot_core.py` menyediakan retriever TF-IDF karakter dan opsi hybrid dengan embedding. Jalur Python bersifat opsional; backend tetap menggunakan BM25 JavaScript jika `RAG_CHATBOT_URL` tidak diatur.
+
+Sebelum pencarian, teks dinormalisasi melalui beberapa tahap:
+
+1. Menghapus URL dan tanda baca, lalu mengubah teks menjadi huruf kecil.
+2. Menormalkan slang dan beberapa bentuk typo berdasarkan kamus.
+3. Menghapus sapaan/kata pengisi dan stopword yang tidak membantu pencarian.
+4. Pada jalur Python, melakukan stemming Bahasa Indonesia dengan Sastrawi bila tersedia.
+
+## Evaluasi konfigurasi retriever Python
+
+Skrip `chatbot-service/evaluate_retrievers.py` membuat indeks dari knowledge base, variasi train, dan augmentasi yang sama. Variasi test hanya digunakan untuk evaluasi, bukan dimasukkan ke indeks. Metrik berikut mengukur retrieval FAQ, bukan kualitas jawaban Gemini.
 
 | Konfigurasi | Hit@1 | Hit@3 | Precision@3 | MRR@3 | F1-macro |
 |---|---:|---:|---:|---:|---:|
 | TF-IDF karakter, n-gram 2–4 | **0.9545** | 1.0000 | 0.3333 | **0.9754** | **0.9421** |
 | TF-IDF karakter, n-gram 3–5 | 0.9432 | 1.0000 | 0.3333 | 0.9697 | 0.9309 |
 
-Konfigurasi n-gram 2–4 dipilih karena mendapat Hit@1, MRR@3, dan F1-macro tertinggi, sementara Hit@3 kedua konfigurasi sama. Konfigurasi ini sejalan dengan `ngram: [2, 4]` di `chatbot-service/config_terbaik.json`; nilai `alpha: 1.0` membuat skor hybrid-nya setara dengan TF-IDF saja.
+Konfigurasi n-gram 2–4 dipilih karena mendapat Hit@1, MRR@3, dan F1-macro tertinggi; Hit@3 kedua konfigurasi sama. Ini sejalan dengan `ngram: [2, 4]` di `chatbot-service/config_terbaik.json`. Nilai `alpha: 1.0` pada file konfigurasi membuat skor hybrid hanya memakai komponen TF-IDF.
 
-Jalankan ulang dari folder `ai-engineer/chatbot-service` dengan `python evaluate_retrievers.py`. Evaluasi ini membandingkan konfigurasi retriever Python. Backend website secara default tetap memakai BM25 JavaScript (`rag.js`), jadi angka pada tabel bukan hasil benchmark BM25 tersebut. Evaluasi menghindari kebocoran variasi test ke indeks; layanan Python untuk produksi tetap memuat data test secara default melalui `include_test=True`.
+Jalankan ulang evaluasi dari folder `ai-engineer/chatbot-service`:
+
+```powershell
+python evaluate_retrievers.py
+```
+
+Perbandingan ini membandingkan dua konfigurasi TF-IDF layanan Python. Ini bukan benchmark terhadap BM25 JavaScript yang berjalan di website. Notebook `../data-science/RAG_FAQ_Hosting.ipynb` berisi eksperimen versi dataset sebelumnya dan tidak menjadi sumber angka tabel ini.
+
+## Fitur generatif dan guardrail
+
+Layanan Python mempunyai opsi generasi jawaban Gemini. Model menerima pertanyaan beserta konteks FAQ yang ditemukan; instruksi prompt membatasi jawaban pada konteks dan menyediakan contoh few-shot. Pemanggilan generatif dilewati untuk jawaban yang memuat URL. Jika API key tidak tersedia atau permintaan gagal, layanan kembali ke jawaban ekstraktif.
+
+Fitur Gemini tidak aktif pada backend website secara default. Sebelum demonstrasi, pastikan SDK `google-genai` tercantum dan terpasang dari `chatbot-service/requirements.txt`, model yang dikonfigurasi masih tersedia, serta `GEMINI_API_KEY` diatur hanya pada environment layanan Python. Jangan menaruh API key di frontend atau Git.
+
+Pertanyaan di luar cakupan menerima alert, sedangkan pertanyaan usaha yang membutuhkan konfirmasi diteruskan ke Owner. Dataset workbook layanan Python memuat 18 contoh alert train dan 18 alert test; regression test JavaScript juga memeriksa routing alert. Angka evaluasi retrieval di atas tidak mengukur kualitas penolakan maupun generasi Gemini.
+
+## REST API dan integrasi backend
+
+Layanan Python menggunakan FastAPI di `chatbot-service/main.py`. Endpoint utamanya:
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| `GET` | `/health` | Status layanan dan jumlah FAQ |
+| `POST` | `/api/v1/chat` | Memproses pertanyaan, body `{ "question": "..." }` |
+| `GET` | `/api/v1/faq` | Membaca FAQ |
+| `POST` | `/api/v1/faq` | Menambah FAQ; dapat dilindungi `ADMIN_API_KEY` |
+| `GET` | `/api/v1/faq/unanswered` | Melihat pertanyaan yang belum terjawab; dapat dilindungi `ADMIN_API_KEY` |
+
+Backend Express meneruskan permintaan ke layanan Python jika `RAG_CHATBOT_URL` diatur. Untuk menjalankan integrasi lokal, mulai layanan Python dengan Uvicorn di port 8001, lalu atur `RAG_CHATBOT_URL=http://127.0.0.1:8001/api/v1/chat` pada environment backend dan mulai ulang backend. Panduan integrasi dan WhatsApp WAHA ada di `../backend/README.md`.
+
+FastAPI menyediakan dokumentasi interaktif otomatis pada `/docs` saat layanan berjalan. Repository ini mendokumentasikan cara menjalankan API secara lokal; URL deployment publik dan bukti bahwa API dapat diakses online belum tersedia. Karena itu, persyaratan serving online belum dapat dinyatakan selesai hanya dari kode yang ada.
+
+## Pengujian
+
+Jalankan regression test retriever JavaScript dari folder `ai-engineer`:
+
+```powershell
+npm test
+```
+
+Test mencakup retrieval FAQ dan routing alert pada split test yang menjadi sumber data JavaScript.
