@@ -1,0 +1,14 @@
+{
+  "index_cfg": {
+    "kind": "hybrid",
+    "ngram": [
+      2,
+      4
+    ],
+    "alpha": 1.0
+  },
+  "use_aug": true,
+  "threshold": 0.5290462901265663,
+  "threshold_tfidf": 0.5290462901265663,
+  "oos_min": 0.3
+}
