@@ -6,21 +6,21 @@ export const isMock = import.meta.env.VITE_USE_MOCK === 'true';
 // Semua request FE -> BE lewat instance Axios ini.
 // Mock hanya digunakan jika VITE_USE_MOCK=true; default-nya request dikirim ke backend.
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:34903',
   timeout: 20000,
   headers: { 'Content-Type': 'application/json' },
   ...(isMock ? { adapter: mockAdapter } : {}),
 });
 
 export const chatbotApi = axios.create({
-  baseURL: import.meta.env.VITE_CHATBOT_API_URL || import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  baseURL: import.meta.env.VITE_CHATBOT_API_URL || import.meta.env.VITE_API_URL || 'http://localhost:34903',
   timeout: 20000,
   headers: { 'Content-Type': 'application/json' },
   ...(isMock ? { adapter: mockAdapter } : {}),
 });
 
 export const paymentApi = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:34903',
   timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 });
@@ -37,7 +37,7 @@ paymentApi.interceptors.request.use((config) => {
   return config;
 });
 export const customerApi = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:34903',
   timeout: 20000,
   headers: { 'Content-Type': 'application/json' },
 });

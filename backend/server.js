@@ -19,7 +19,7 @@ try {
 } catch (error) {
   if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
 }
-const PORT = env.PORT || 3000;
+const PORT = env.PORT || 34903;
 const PUBLIC_URL = env.PUBLIC_URL || `http://localhost:${PORT}`;
 const DRY = !(env.SUSPEND_DRY_RUN === 'false' && env.WHM_LIVE_CONFIRMED === 'true');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

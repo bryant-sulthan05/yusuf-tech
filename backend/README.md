@@ -60,7 +60,7 @@ npm run dev
 
 Untuk memakai layanan Python secara opsional, jalankan Uvicorn di `ai-engineer\chatbot-service` pada port `8001`, lalu isi `RAG_CHATBOT_URL=http://127.0.0.1:8001/api/v1/chat` di `backend/.env` dan mulai ulang backend.
 
-Server berjalan di `http://localhost:3000` (ubah dengan `PORT`). Origin frontend yang diizinkan secara default adalah `http://localhost:5173` dan `http://127.0.0.1:5173`; atur `CORS_ORIGIN` sebagai daftar origin dipisahkan koma jika berbeda.
+Server berjalan di `http://localhost:34903` (ubah dengan `PORT`). Origin frontend yang diizinkan secara default adalah `http://localhost:5173` dan `http://127.0.0.1:5173`; atur `CORS_ORIGIN` sebagai daftar origin dipisahkan koma jika berbeda.
 
 Endpoint:
 
