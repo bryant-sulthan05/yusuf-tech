@@ -1,9 +1,0 @@
-fastapi
-uvicorn
-numpy
-pandas
-openpyxl
-scikit-learn
-sentence-transformers
-Sastrawi
-faiss-cpu

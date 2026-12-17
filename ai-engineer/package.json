@@ -1,8 +1,0 @@
-{
-  "name": "yusuftech-cloud-ai-engineer",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test rag.test.js"
-  }
-}
