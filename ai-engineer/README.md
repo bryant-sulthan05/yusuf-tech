@@ -1,6 +1,6 @@
 # AI Engineer — Chatbot FAQ YusufTech
 
-## Masalah dan tujuan
+## Masalah dan tujuan UMKM
 
 Pelanggan layanan hosting perlu mendapat jawaban cepat untuk pertanyaan berulang tentang harga, domain, panel, dan penggunaan layanan. Chatbot ini mencari FAQ yang paling sesuai, mengembalikan jawaban dari knowledge base, dan mengalihkan pertanyaan yang di luar cakupan atau memerlukan keputusan pemilik usaha ke WhatsApp Owner.
 
@@ -34,10 +34,10 @@ Sebelum pencarian, teks dinormalisasi melalui beberapa tahap:
 
 Skrip `chatbot-service/evaluate_retrievers.py` membuat indeks dari knowledge base, variasi train, dan augmentasi yang sama. Variasi test hanya digunakan untuk evaluasi, bukan dimasukkan ke indeks. Metrik berikut mengukur retrieval FAQ, bukan kualitas jawaban Gemini.
 
-| Konfigurasi | Hit@1 | Hit@3 | Precision@3 | MRR@3 | F1-macro |
-|---|---:|---:|---:|---:|---:|
-| TF-IDF karakter, n-gram 2–4 | **0.9545** | 1.0000 | 0.3333 | **0.9754** | **0.9421** |
-| TF-IDF karakter, n-gram 3–5 | 0.9432 | 1.0000 | 0.3333 | 0.9697 | 0.9309 |
+| Konfigurasi                 |      Hit@1 |  Hit@3 | Precision@3 |      MRR@3 |   F1-macro |
+| --------------------------- | ---------: | -----: | ----------: | ---------: | ---------: |
+| TF-IDF karakter, n-gram 2–4 | **0.9545** | 1.0000 |      0.3333 | **0.9754** | **0.9421** |
+| TF-IDF karakter, n-gram 3–5 |     0.9432 | 1.0000 |      0.3333 |     0.9697 |     0.9309 |
 
 Konfigurasi n-gram 2–4 dipilih karena mendapat Hit@1, MRR@3, dan F1-macro tertinggi; Hit@3 kedua konfigurasi sama. Ini sejalan dengan `ngram: [2, 4]` di `chatbot-service/config_terbaik.json`. Nilai `alpha: 1.0` pada file konfigurasi membuat skor hybrid hanya memakai komponen TF-IDF.
 
@@ -61,13 +61,13 @@ Pertanyaan di luar cakupan menerima alert, sedangkan pertanyaan usaha yang membu
 
 Layanan Python menggunakan FastAPI di `chatbot-service/main.py`. Endpoint utamanya:
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| `GET` | `/health` | Status layanan dan jumlah FAQ |
-| `POST` | `/api/v1/chat` | Memproses pertanyaan, body `{ "question": "..." }` |
-| `GET` | `/api/v1/faq` | Membaca FAQ |
-| `POST` | `/api/v1/faq` | Menambah FAQ; dapat dilindungi `ADMIN_API_KEY` |
-| `GET` | `/api/v1/faq/unanswered` | Melihat pertanyaan yang belum terjawab; dapat dilindungi `ADMIN_API_KEY` |
+| Method | Endpoint                 | Fungsi                                                                   |
+| ------ | ------------------------ | ------------------------------------------------------------------------ |
+| `GET`  | `/health`                | Status layanan dan jumlah FAQ                                            |
+| `POST` | `/api/v1/chat`           | Memproses pertanyaan, body `{ "question": "..." }`                       |
+| `GET`  | `/api/v1/faq`            | Membaca FAQ                                                              |
+| `POST` | `/api/v1/faq`            | Menambah FAQ; dapat dilindungi `ADMIN_API_KEY`                           |
+| `GET`  | `/api/v1/faq/unanswered` | Melihat pertanyaan yang belum terjawab; dapat dilindungi `ADMIN_API_KEY` |
 
 Backend Express meneruskan permintaan ke layanan Python jika `RAG_CHATBOT_URL` diatur. Untuk menjalankan integrasi lokal, mulai layanan Python dengan Uvicorn di port 8001, lalu atur `RAG_CHATBOT_URL=http://127.0.0.1:8001/api/v1/chat` pada environment backend dan mulai ulang backend. Panduan integrasi dan WhatsApp WAHA ada di `../backend/README.md`.
 
