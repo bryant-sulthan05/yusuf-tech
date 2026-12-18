@@ -41,6 +41,7 @@ export const svc = {
   createChatFaq: (faq) => chatPost(`${V1}/chatbot/faqs`, faq),
   sendChat: (message) => chatPost(`${V1}/chatbot/messages`, { message }),
   predictions: () => get(`${V1}/predictions`),
+  paymentConfig: () => paymentGet(`${V1}/payments/config`),
   createPayment: (customer) => paymentPost(`${V1}/payments`, customer),
   paymentStatus: (orderId, checkoutSecret) => paymentGet(`${V1}/payments/${encodeURIComponent(orderId)}/status`, {
     headers: { 'X-Checkout-Secret': checkoutSecret },

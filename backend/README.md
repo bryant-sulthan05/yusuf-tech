@@ -74,17 +74,18 @@ Layanan Python memakai TF-IDF dan jawaban ekstraktif; jangan mengeksposnya langs
 
 ## Pembayaran Midtrans Snap
 
-Backend memakai `midtrans-client`. Untuk uji Sandbox, isi **Server Key Sandbox** dari Midtrans MAP pada environment backend; jangan pernah menaruh Server Key di frontend, variabel `VITE_*`, Git, atau chat:
+Backend memakai `midtrans-client` dan membuka pembayaran checkout lewat Snap.js sebagai modal. Untuk uji Sandbox, isi **Server Key Sandbox** dan **Client Key Sandbox** dari Midtrans MAP pada environment backend. Server Key bersifat rahasia; Client Key dipakai untuk memuat Snap.js di browser:
 
 ```powershell
 # Dari folder backend. Ambil nilai Server Key Sandbox dari Midtrans MAP > Settings > Access Keys.
 $env:MIDTRANS_SERVER_KEY = 'SB-Mid-server-...'
+$env:MIDTRANS_CLIENT_KEY = 'SB-Mid-client-...'
 $env:MIDTRANS_IS_PRODUCTION = 'false'
 $env:FRONTEND_URL = 'http://localhost:5173'
 npm run dev
 ```
 
-Atau buat `backend/.env` dari `backend/.env.example`, lalu isi Server Key Sandbox. File `.env` otomatis dibaca saat backend mulai dan tidak dicatat Git.
+Atau buat `backend/.env` dari `backend/.env.example`, lalu isi kedua key Sandbox. File `.env` otomatis dibaca saat backend mulai dan tidak dicatat Git.
 
 Server Key Production hanya dipakai setelah uji dan persetujuan operasional: set `MIDTRANS_IS_PRODUCTION=true` **dan** `MIDTRANS_LIVE_CONFIRMED=true`, ganti `MIDTRANS_SERVER_KEY` dengan key Production, dan set `FRONTEND_URL` ke alamat website HTTPS. Default-nya Sandbox walaupun hanya salah satu flag live yang aktif. Metode yang muncul di halaman Snap mengikuti metode yang sudah diaktifkan di akun Midtrans.
 
