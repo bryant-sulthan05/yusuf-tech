@@ -75,40 +75,6 @@ function SummaryRow({ label, children }) {
 const formatRp = (n) => `Rp${Number(n || 0).toLocaleString('id-ID')}`;
 const DOMAIN_REGEX = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const checkoutSecretKey = (id) => `yt_checkout_${id}`;
-let snapLoader = null;
-
-function loadMidtransSnap(clientKey, isProduction) {
-  const configId = `${isProduction ? 'production' : 'sandbox'}:${clientKey}`;
-  if (window.snap?.pay && window.__yusuftechMidtransConfig === configId) return Promise.resolve();
-  if (snapLoader?.configId === configId) return snapLoader.promise;
-  if (snapLoader) return Promise.reject(new Error('Konfigurasi Midtrans sedang dimuat. Coba lagi sebentar.'));
-
-  const script = document.createElement('script');
-  script.src = isProduction
-    ? 'https://app.midtrans.com/snap/snap.js'
-    : 'https://app.sandbox.midtrans.com/snap/snap.js';
-  script.dataset.clientKey = clientKey;
-  script.async = true;
-  const promise = new Promise((resolve, reject) => {
-    script.onload = () => {
-      if (!window.snap?.pay) {
-        snapLoader = null;
-        reject(new Error('Layanan pembayaran Midtrans gagal dimuat. Coba lagi.'));
-        return;
-      }
-      window.__yusuftechMidtransConfig = configId;
-      resolve();
-    };
-    script.onerror = () => {
-      snapLoader = null;
-      script.remove();
-      reject(new Error('Tidak dapat memuat pembayaran Midtrans. Periksa koneksi internet lalu coba lagi.'));
-    };
-  });
-  snapLoader = { configId, promise };
-  document.head.appendChild(script);
-  return promise;
-}
 
 const PAYMENT_METHODS = [
   {
@@ -341,13 +307,7 @@ export default function Pembayaran() {
     setIsSubmitting(true);
     setNotice(null);
     try {
-      const { clientKey, isProduction } = await svc.paymentConfig();
-      if (!clientKey) {
-        setNotice({ tone: 'error', text: 'Client Key Midtrans belum dikonfigurasi di backend.' });
-        setIsSubmitting(false);
-        return;
-      }
-      const { orderId: createdOrderId, snapToken, checkoutSecret } = await svc.createPayment({
+      const { orderId: createdOrderId, redirectUrl, checkoutSecret } = await svc.createPayment({
         packageId: selectedProduct.id,
         domainName: cleanDomainName,
         paymentMethod,
@@ -363,32 +323,9 @@ export default function Pembayaran() {
         }),
       });
       sessionStorage.setItem(checkoutSecretKey(createdOrderId), checkoutSecret);
-      if (!snapToken) throw new Error('Token pembayaran Midtrans tidak tersedia. Coba lagi.');
-      await loadMidtransSnap(clientKey, isProduction);
-      window.snap.pay(snapToken, {
-        onSuccess: () => {
-          setIsSubmitting(false);
-          setNotice({ tone: 'info', text: 'Pembayaran berhasil dikirim. Sedang memverifikasi status transaksi…' });
-          checkStatus(createdOrderId);
-        },
-        onPending: () => {
-          setIsSubmitting(false);
-          setNotice({ tone: 'warning', text: 'Pembayaran menunggu konfirmasi. Status transaksi sedang diperiksa…' });
-          checkStatus(createdOrderId);
-        },
-        onError: () => {
-          setIsSubmitting(false);
-          setNotice({ tone: 'error', text: 'Pembayaran belum berhasil. Status transaksi sedang diperiksa…' });
-          checkStatus(createdOrderId);
-        },
-        onClose: () => {
-          setIsSubmitting(false);
-          setNotice({ tone: 'info', text: 'Jendela pembayaran ditutup. Kamu bisa melanjutkan pembayaran lagi.' });
-          checkStatus(createdOrderId);
-        },
-      });
+      window.location.assign(redirectUrl);
     } catch (error) {
-      setNotice({ tone: 'error', text: error?.response?.data?.message || error?.message || errMsg(error) });
+      setNotice({ tone: 'error', text: errMsg(error) });
       setIsSubmitting(false);
     }
   };
@@ -771,7 +708,7 @@ export default function Pembayaran() {
               </Button>
               <Stack direction="row" spacing={1} alignItems="flex-start" sx={{ mt: 2, fontSize: 12, lineHeight: 1.7, color: 'text.secondary' }}>
                 <ShieldOutlined sx={{ mt: '2px', fontSize: 18, flexShrink: 0 }} />
-                <span>Jangan bagikan kode OTP atau PIN kepada siapa pun. Pembayaran dibuka dalam modal aman Midtrans.</span>
+                <span>Jangan bagikan kode OTP atau PIN kepada siapa pun. Pembayaran akan diproses di halaman aman Midtrans.</span>
               </Stack>
             </Paper>
           </Box>

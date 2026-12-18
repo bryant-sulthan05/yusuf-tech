@@ -77,16 +77,6 @@ export function createPaymentRouter({
 } = {}) {
   const router = express.Router();
 
-  router.get('/config', (_req, res) => {
-    res.json({
-      status: 'success',
-      data: {
-        clientKey: typeof process.env.MIDTRANS_CLIENT_KEY === 'string' ? process.env.MIDTRANS_CLIENT_KEY.trim() : '',
-        isProduction: useProductionMidtrans(process.env),
-      },
-    });
-  });
-
   router.post('/', async (req, res) => {
     const paymentMethod = req.body?.paymentMethod === undefined
       ? 'all'
@@ -176,12 +166,7 @@ export function createPaymentRouter({
 
       return res.status(201).json({
         status: 'success',
-        data: {
-          orderId,
-          redirectUrl: redirectUrl.toString(),
-          snapToken: transaction.token,
-          checkoutSecret: created.checkoutSecret,
-        },
+        data: { orderId, redirectUrl: redirectUrl.toString(), checkoutSecret: created.checkoutSecret },
       });
     } catch (error) {
       await orderFlow.markCreationFailed(orderId).catch((saveError) => {
