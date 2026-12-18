@@ -124,9 +124,9 @@ test('WAHA replies to ordinary greeting and closing messages without querying RA
       ragCalled = true;
       return 'Owner handoff';
     },
-    markSeen: async () => {},
-    setPresence: async () => {},
-    sleep: async () => {},
+    markSeen: async () => { },
+    setPresence: async () => { },
+    sleep: async () => { },
     sendText: async (_chatId, text) => {
       sentMessages.push(text);
     },
@@ -170,9 +170,9 @@ test('WAHA answers Islamic salam without querying RAG', async () => {
       ragCalled = true;
       return 'Unexpected RAG response';
     },
-    markSeen: async () => {},
-    setPresence: async () => {},
-    sleep: async () => {},
+    markSeen: async () => { },
+    setPresence: async () => { },
+    sleep: async () => { },
     sendText: async (_chatId, text) => { sentText = text; },
   }));
 
@@ -203,9 +203,9 @@ test('WAHA uses JavaScript RAG when the Python service URL is not configured', a
   const testApp = express();
   testApp.use(express.json());
   testApp.use(createWahaWebhookRouter({
-    markSeen: async () => {},
-    setPresence: async () => {},
-    sleep: async () => {},
+    markSeen: async () => { },
+    setPresence: async () => { },
+    sleep: async () => { },
     sendText: async (_chatId, text) => { sentText = text; },
   }));
 
@@ -332,7 +332,7 @@ function createTestOrderFlow() {
       return getOrder(orderId);
     },
     updatePayment: async () => ({ paymentStatus: 'paid', invoiceId: 'INV-1', emailStatus: 'sent', customerToken: 'test-customer-token' }),
-    markCreationFailed: async () => {},
+    markCreationFailed: async () => { },
   };
 }
 

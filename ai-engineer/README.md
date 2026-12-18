@@ -82,3 +82,21 @@ npm test
 ```
 
 Test mencakup retrieval FAQ dan routing alert pada split test yang menjadi sumber data JavaScript.
+
+## Peta bukti proyek
+
+| Bukti | Lokasi di repository | Yang dapat diperiksa |
+|---|---|---|
+| Masalah chatbot dan tujuan pengguna | README ini, bagian **Masalah dan tujuan** | Kebutuhan pelanggan hosting untuk memperoleh jawaban FAQ dan eskalasi ke Owner. |
+| Data FAQ, variasi train/test, alert, dan slang | `../data-science/Dataset_RAG_FAQ_revisi_terbaru.xlsx` | Workbook yang menjadi sumber data retriever JavaScript. |
+| Data yang dipakai evaluasi Python | `chatbot-service/Dataset_RAG_FAQ_revisi_terbaru.xlsx` | Salinan workbook untuk perbandingan TF-IDF; jumlah datanya berbeda dari workbook Data Science. |
+| Preprocessing dan model runtime website | `ragEngine.js` | Normalisasi teks, koreksi typo, BM25, threshold, subject guard, dan routing alert. |
+| Data runtime JavaScript | `ragData.js` | FAQ, contoh train/test, kamus slang, dan konfigurasi alert yang dibaca retriever website. |
+| Retrievers, preprocessing, augmentasi, dan jawaban Gemini | `chatbot-service/chatbot_core.py` | Implementasi TF-IDF/hybrid, normalisasi, augmentasi, prompt few-shot, dan fallback ekstraktif. Gemini bersifat opsional. |
+| Hasil evaluasi yang dirangkum di README | `chatbot-service/evaluate_retrievers.py` dan tabel di atas | Dua konfigurasi TF-IDF dievaluasi pada split test workbook Python. |
+| Regression test FAQ dan alert | `rag.test.js` | Contoh pengujian retrieval serta pemeriksaan alert pada data test JavaScript. |
+| REST API FastAPI | `chatbot-service/main.py` | Definisi endpoint `/health`, `/api/v1/chat`, dan endpoint FAQ. Swagger tersedia di `/docs` saat layanan berjalan. |
+| Integrasi backend dan konfigurasi menjalankan lokal | `../backend/server.js`, `../backend/README.md` | Backend meneruskan chat ke FastAPI jika `RAG_CHATBOT_URL` dikonfigurasi; jika tidak, backend memakai RAG JavaScript. |
+| Bukti akses online | Belum ada URL deployment yang tercatat | Kode dan panduan lokal tersedia, tetapi akses API publik belum dapat diverifikasi dari repository. |
+
+Untuk demo, tunjukkan halaman chatbot aplikasi, respons untuk satu FAQ, satu pertanyaan di luar konteks, dan halaman `/docs` FastAPI bila layanan Python dijalankan. Screenshot atau tautan deployment belum disimpan di repository.

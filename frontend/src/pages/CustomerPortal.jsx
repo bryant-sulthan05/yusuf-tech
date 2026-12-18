@@ -9,6 +9,7 @@ import CreditCard from '@mui/icons-material/CreditCard';
 import Dns from '@mui/icons-material/Dns';
 import Headphones from '@mui/icons-material/Headphones';
 import Public from '@mui/icons-material/Public';
+import PersonOutline from '@mui/icons-material/PersonOutline';
 import Verified from '@mui/icons-material/Verified';
 import VerifiedUser from '@mui/icons-material/VerifiedUser';
 import WhatsApp from '@mui/icons-material/WhatsApp';
@@ -148,18 +149,18 @@ export default function CustomerPortal() {
       <Box sx={{ minHeight: '100vh', bgcolor: colors.slate50, color: 'text.primary' }}>
         {/* Header */}
         <Box component="header" sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: colors.slate50 }}>
-          <Container maxWidth="lg" sx={{ ...gutter, minHeight: 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-            <Stack component="a" href="/customer" aria-label="YusufTech Cloud beranda" direction="row" alignItems="center" spacing={1.5} sx={{ color: 'text.primary', textDecoration: 'none' }}>
+          <Container maxWidth="lg" sx={{ ...gutter, minHeight: 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: { xs: 1, sm: 2 } }}>
+            <Stack component="a" href="/customer" aria-label="YusufTech Cloud beranda" direction="row" alignItems="center" spacing={{ xs: 1, sm: 1.5 }} sx={{ color: 'text.primary', textDecoration: 'none', flexShrink: 0 }}>
               <Box sx={{ display: 'grid', placeItems: 'center', width: 42, height: 42, borderRadius: 1.5, bgcolor: 'primary.main', color: '#fff' }}>
                 <CloudOutlined fontSize="small" />
               </Box>
               <Box>
-                <Typography fontWeight={700} letterSpacing="-0.01em" lineHeight={1.3}>YusufTech Cloud</Typography>
+                <Typography noWrap fontWeight={700} letterSpacing="-0.01em" lineHeight={1.3}>YusufTech Cloud</Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>Hosting untuk tumbuh</Typography>
               </Box>
             </Stack>
 
-            <Stack component="nav" direction="row" alignItems="center" spacing={{ xs: 0.5, sm: 1 }}>
+            <Stack component="nav" direction="row" alignItems="center" spacing={{ xs: 0.25, sm: 1 }} sx={{ flexShrink: 0 }}>
               <Stack direction="row" spacing={0.5} sx={{ display: { xs: 'none', md: 'flex' } }}>
                 <Button component="a" href="#harga-domain" color="inherit" size="small">Harga</Button>
                 <Button component="a" href="#bantuan" color="inherit" size="small">Bantuan</Button>
@@ -169,19 +170,19 @@ export default function CustomerPortal() {
                 href="#metode-pembayaran"
                 color="inherit"
                 size="small"
-                startIcon={<CreditCard fontSize="small" sx={{ display: { xs: 'none', sm: 'block' } }} />}
-                sx={{ '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } } }}
+                startIcon={<CreditCard fontSize="small" />}
+                sx={{ minWidth: { xs: 36, sm: 'auto' }, px: { xs: 1, sm: 1.5 }, '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } } }}
               >
-                Pembayaran
+                <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Pembayaran</Box>
               </Button>
-              <Button component="a" href="/customer/account" color="inherit" size="small">
-                {customerAuth.get() ? 'Akun & invoice' : 'Masuk'}
+              <Button component="a" href="/customer/account" color="inherit" size="small" startIcon={<PersonOutline fontSize="small" sx={{ display: { xs: 'block', sm: 'none' } }} />} sx={{ minWidth: { xs: 36, sm: 'auto' }, px: { xs: 1, sm: 1.5 } }}>
+                <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{customerAuth.get() ? 'Akun & invoice' : 'Masuk'}</Box>
               </Button>
               <IconButton aria-label={`Keranjang, ${cart.length} item`} onClick={() => setCartOpen(true)} color="primary" size="small">
                 <Badge badgeContent={cart.length} color="error"><ShoppingCartOutlined /></Badge>
               </IconButton>
-              <Button component="a" {...waLink} variant="contained" color="success" size="small" startIcon={<WhatsApp fontSize="small" />} disableElevation>
-                WhatsApp
+              <Button component="a" {...waLink} aria-label="Hubungi kami lewat WhatsApp" variant="contained" color="success" size="small" startIcon={<WhatsApp fontSize="small" />} disableElevation sx={{ minWidth: { xs: 36, sm: 'auto' }, width: { xs: 36, sm: 'auto' }, height: 36, px: { xs: 1, sm: 1.5 }, '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } } }}>
+                <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>WhatsApp</Box>
               </Button>
             </Stack>
           </Container>
