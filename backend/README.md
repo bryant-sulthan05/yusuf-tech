@@ -49,6 +49,8 @@ Endpoint berikut memerlukan login admin:
 
 ## Chatbot RAG API
 
+Kontrak request/response untuk integrasi Frontend, backend Express, dan layanan AI FastAPI tersedia di [Kontrak API Chatbot pada README AI Engineer](../ai-engineer/README.md#kontrak-api-chatbot).
+
 Secara default backend memakai RAG JavaScript dari `../ai-engineer/rag.js` untuk chat web maupun WhatsApp, jadi layanan Python tidak perlu dijalankan. Jika `RAG_CHATBOT_URL` diatur, backend akan meneruskan pertanyaan ke layanan FastAPI di URL tersebut.
 
 ```powershell

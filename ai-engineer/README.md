@@ -90,6 +90,8 @@ Pertanyaan di luar cakupan menerima alert, sedangkan pertanyaan usaha yang membu
 
 ## REST API dan integrasi backend
 
+Kontrak request/response lintas Frontend, Express, dan layanan FastAPI dijelaskan pada bagian [Kontrak API Chatbot](#kontrak-api-chatbot) di README ini.
+
 Layanan Python menggunakan FastAPI di `chatbot-service/main.py`. Endpoint utamanya:
 
 | Method | Endpoint                 | Fungsi                                                                   |
@@ -103,6 +105,121 @@ Layanan Python menggunakan FastAPI di `chatbot-service/main.py`. Endpoint utaman
 Backend Express meneruskan permintaan ke layanan Python jika `RAG_CHATBOT_URL` diatur. Untuk menjalankan integrasi lokal, mulai layanan Python dengan Uvicorn di port 8001, lalu atur `RAG_CHATBOT_URL=http://127.0.0.1:8001/api/v1/chat` pada environment backend dan mulai ulang backend. Panduan integrasi dan WhatsApp WAHA ada di `../backend/README.md`.
 
 FastAPI menyediakan dokumentasi interaktif otomatis pada `/docs` saat layanan berjalan. Repository ini mendokumentasikan cara menjalankan API secara lokal; URL deployment publik dan bukti bahwa API dapat diakses online belum tersedia. Karena itu, persyaratan serving online belum dapat dinyatakan selesai hanya dari kode yang ada.
+
+## Kontrak API chatbot
+
+**Status:** draf integrasi berdasarkan implementasi saat ini. Dokumen ini menjadi acuan bersama Frontend, Backend, dan AI Engineer; persetujuan tim tetap perlu dicatat sebelum dianggap sebagai kontrak yang telah disepakati.
+
+### Batas integrasi
+
+Browser berkomunikasi hanya dengan backend Express. Backend memakai retriever JavaScript secara default; jika `RAG_CHATBOT_URL` diatur, backend meneruskan pertanyaan ke layanan AI FastAPI. Frontend tidak memanggil Gemini atau FastAPI secara langsung.
+
+```text
+Frontend ── REST/JSON ──> Express (/api/v1/chatbot/*)
+                              ├─ default: RAG JavaScript
+                              └─ RAG_CHATBOT_URL: FastAPI (/api/v1/chat)
+```
+
+### Frontend ↔ Express: kirim pesan
+
+`POST /api/v1/chatbot/messages` memerlukan bearer token admin dan `Content-Type: application/json`.
+
+Request:
+
+```json
+{
+  "message": "Berapa harga hosting per bulan?"
+}
+```
+
+`message` wajib berupa string dengan 1–500 karakter setelah spasi luar dihapus. Respons sukses: HTTP `201 Created`.
+
+```json
+{
+  "status": "success",
+  "data": {
+    "user": {
+      "id": "MSG-a1b2c3d4",
+      "role": "user",
+      "text": "Berapa harga hosting per bulan?",
+      "createdAt": "2026-12-20T10:00:00.000Z"
+    },
+    "bot": {
+      "id": "MSG-e5f6a7b8",
+      "role": "bot",
+      "text": "Biaya langganan hosting adalah Rp35.000 per bulan.",
+      "intent": "IN_SCOPE_FAQ",
+      "confidence": 0.91,
+      "source": "FAQ-01",
+      "topics": [{ "id": "FAQ-01", "category": "Harga Hosting" }],
+      "mode": "ekstraktif",
+      "createdAt": "2026-12-20T10:00:00.000Z"
+    }
+  }
+}
+```
+
+`bot.ownerWhatsappLink` dan `bot.ownerWhatsappNumber` hanya disertakan untuk `OWNER_HANDOFF`. `mode` menjelaskan jalur pemrosesan; nilainya dapat berbeda antara retriever JavaScript dan FastAPI. `GET /api/v1/chatbot/history` memakai bearer token admin dan mengembalikan HTTP `200` dengan bentuk `{ "status": "success", "data": [message, ...] }`.
+
+Error Express memakai bentuk `{ "status": "fail", "message": "...", "errors": ... }`; `errors` opsional.
+
+| HTTP | Arti |
+|---|---|
+| `401` | Token admin tidak ada/tidak valid |
+| `422` | Pesan kosong atau lebih dari 500 karakter |
+| `502` | Respons FastAPI tidak valid atau jawaban kosong |
+| `503` | FastAPI tidak terjangkau, timeout, atau gagal memproses request |
+| `500` | Kesalahan backend yang tidak tertangani |
+
+### Express ↔ FastAPI: proses pertanyaan
+
+Backend memanggil `RAG_CHATBOT_URL` dengan timeout 20 detik. Endpoint `POST /api/v1/chat` menerima:
+
+```json
+{
+  "question": "Berapa harga hosting per bulan?"
+}
+```
+
+`question` wajib berupa string dengan panjang 1–500 karakter. Endpoint ini untuk komunikasi server-ke-server; jangan panggil langsung dari browser atau expose tanpa pembatasan jaringan. Respons sukses adalah HTTP `200 OK`:
+
+```json
+{
+  "status": "ANSWERED",
+  "answer": "Biaya langganan hosting adalah Rp35.000 per bulan.",
+  "matched": true,
+  "score": 0.91,
+  "faq_id": "FAQ-01",
+  "sources": [
+    {
+      "faq_id": "FAQ-01",
+      "score": 0.91,
+      "question": "Berapa harga hosting perbulan?",
+      "topic": "Harga Hosting"
+    }
+  ]
+}
+```
+
+Status FastAPI yang didukung: `ANSWERED`, `SAPAAN`, `PENUTUP`, `OUT_OF_CONTEXT`, dan `OWNER_HANDOFF`. Respons handoff dapat menyertakan `owner_whatsapp_link`. `score` adalah skor retrieval, bukan probabilitas terkalibrasi.
+
+| Status FastAPI | Intent Express |
+|---|---|
+| `ANSWERED` | `IN_SCOPE_FAQ` |
+| `SAPAAN` | `GREETING` |
+| `PENUTUP` | `CLOSING` |
+| `OUT_OF_CONTEXT` | `OUT_OF_CONTEXT` |
+| `OWNER_HANDOFF` | `OWNER_HANDOFF` |
+
+FastAPI mengembalikan `422` untuk input tidak valid dan `500` untuk kesalahan pemrosesan. Backend meneruskan error `4xx`; upstream `5xx`/timeout menjadi `503`. Respons upstream yang tidak valid menjadi `502`.
+
+### Menjalankan integrasi lokal
+
+1. Jalankan FastAPI pada `http://127.0.0.1:8001`.
+2. Atur `RAG_CHATBOT_URL=http://127.0.0.1:8001/api/v1/chat` pada environment backend Express, lalu mulai ulang backend.
+3. Frontend tetap memanggil `POST /api/v1/chatbot/messages`; frontend tidak perlu mengetahui retriever yang digunakan Express.
+
+FastAPI menyediakan dokumentasi interaktif di `/docs` dan skema OpenAPI di `/openapi.json` saat layanan berjalan.
 
 ## Pengujian
 

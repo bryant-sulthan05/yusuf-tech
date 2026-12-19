@@ -45,6 +45,7 @@ const find = (list, id, label) => list.find((x) => x.id === id) || (() => { thro
 const intentByStatus = {
   ANSWERED: 'IN_SCOPE_FAQ',
   SAPAAN: 'GREETING',
+  PENUTUP: 'CLOSING',
   OUT_OF_CONTEXT: 'OUT_OF_CONTEXT',
   OWNER_HANDOFF: 'OWNER_HANDOFF',
 };
@@ -715,6 +716,7 @@ route('post', `${V}/chatbot/faqs`, async ({ body }) => {
 route('post', `${V}/chatbot/messages`, async ({ body }) => {
   const text = typeof body?.message === 'string' ? body.message.trim() : '';
   if (!text) throw fail(422, 'Pesan tidak boleh kosong.');
+  if (text.length > 500) throw fail(422, 'Pesan maksimal 500 karakter.');
   if (text.toLowerCase() === '/gagal') throw fail(503, 'Layanan chatbot sedang tidak tersedia. Pesanmu belum diproses, silakan coba lagi.');
 
   const createdAt = new Date().toISOString();

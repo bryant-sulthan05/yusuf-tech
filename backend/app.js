@@ -149,6 +149,9 @@ app.post('/api/v1/chatbot/messages', async (req, res) => {
   }
 
   const text = req.body.message.trim();
+  if (text.length > 500) {
+    return res.status(422).json({ status: 'fail', message: 'Pesan maksimal 500 karakter.' });
+  }
   if (text.toLowerCase() === '/gagal') {
     return res.status(503).json({
       status: 'fail',

@@ -39,7 +39,9 @@ Endpoint `/api/v1/chatbot/messages` memakai retriever BM25 dan jawaban ekstrakti
 
 Chatbot berjalan melalui backend Express saat `VITE_USE_MOCK=false`; dalam mode mock, jawaban chatbot disediakan adapter tiruan. Gemini dan dense retrieval opsional dari notebook belum diaktifkan. Jangan menyimpan API key model di frontend.
 
-## Kontrak API (DRAFT — perlu disepakati dengan tim BE, Gen AI, Data Science)
+## Kontrak API
+
+Spesifikasi request/response chatbot lintas Frontend, Express, dan layanan AI tersedia di [Kontrak API Chatbot pada README AI Engineer](../ai-engineer/README.md#kontrak-api-chatbot). Dokumen itu mengikuti implementasi saat ini; persetujuan tim tetap perlu dikonfirmasi sebelum dianggap sign-off.
 Respons sukses `{ "status": "success", "data": ... }`; gagal `{ "status": "fail", "message": "...", "errors": { "field": "pesan" } }`.
 
 | Method | URL | Keterangan |
