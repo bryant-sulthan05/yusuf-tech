@@ -10,7 +10,7 @@ Sumber FAQ adalah workbook internal yang disediakan tim Data Science. Workbook m
 
 Ada dua salinan workbook yang digunakan proyek:
 
-- `../data-science/Dataset_RAG_FAQ_revisi_terbaru.xlsx` menjadi sumber `ragData.js` untuk retriever JavaScript yang dipakai backend website secara default. Workbook ini tercatat berisi 18 FAQ, 271 variasi train, 88 variasi test, serta 18 contoh alert test.
+- `../data-science/Dataset_RAG_FAQ_revisi_terbaru.xlsx` menjadi sumber `ragData.js` untuk retriever JavaScript yang dipakai backend website secara default. Workbook ini tercatat berisi 18 FAQ, 271 variasi train, 88 variasi test, serta 18 contoh alert test (5 `ALERT-01` di luar konteks dan 13 `ALERT-02` handoff ke Owner).
 - `chatbot-service/Dataset_RAG_FAQ_revisi_terbaru.xlsx` digunakan layanan Python dan skrip evaluasi konfigurasi TF-IDF. Salinan ini berisi 19 FAQ, 290 variasi train, dan 88 variasi test.
 
 Kedua salinan belum selaras. Angka evaluasi Python di bawah hanya berlaku untuk workbook di `chatbot-service`. Asal pengumpulan data FAQ dan izin penggunaannya belum dijelaskan lebih lanjut di repository; lengkapi keterangan ini bersama tim Data Science sebelum publikasi.
@@ -48,6 +48,14 @@ python evaluate_retrievers.py
 ```
 
 Perbandingan ini membandingkan dua konfigurasi TF-IDF layanan Python. Ini bukan benchmark terhadap BM25 JavaScript yang berjalan di website. Notebook `../data-science/RAG_FAQ_Hosting.ipynb` berisi eksperimen versi dataset sebelumnya dan tidak menjadi sumber angka tabel ini.
+
+## Evaluasi retriever BM25 JavaScript
+
+Pada 88 pertanyaan FAQ test di `ragData.js`, BM25 memilih FAQ yang benar pada **87 pertanyaan**. Pada 18 pertanyaan alert, sistem merutekan **18 dengan label yang benar**: 5 `ALERT-01` untuk pertanyaan di luar konteks dan 13 `ALERT-02` untuk pertanyaan yang memerlukan handoff ke Owner. Angka ini dihitung dengan menjalankan `answerWithRag` pada pertanyaan test tersebut.
+
+Variasi test tidak dimasukkan sebagai variasi train ke indeks. Namun, setelah normalisasi, **5 dari 88 pertanyaan test memiliki teks yang sama dengan keyword atau sinonim** yang juga masuk ke indeks dari metadata knowledge base. Jadi, evaluasi test belum sepenuhnya bebas tumpang tindih. Salah satu pertanyaan yang tumpang tindih—FAQ-18, “Saya bisa melakukan proses transaksi di mana ya?”—saat ini dirutekan sebagai `ALERT-01`; hasilnya 87/88, bukan 88/88.
+
+Data FAQ dan pertanyaan disusun oleh tim, bukan berasal dari percakapan pelanggan nyata, sehingga hasil ini belum menunjukkan performa pada percakapan pelanggan sebenarnya. Evaluasi ini juga tidak mengukur kualitas jawaban Gemini. URL deployment API publik belum tersedia di repository.
 
 ## Fitur generatif dan guardrail
 
