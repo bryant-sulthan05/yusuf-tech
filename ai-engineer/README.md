@@ -23,6 +23,29 @@ Website secara default menggunakan retriever BM25 di `rag.js`/`ragEngine.js`. In
 
 Layanan Python di `chatbot-service/chatbot_core.py` menyediakan retriever TF-IDF karakter dan opsi hybrid dengan embedding. Jalur Python bersifat opsional; backend tetap menggunakan BM25 JavaScript jika `RAG_CHATBOT_URL` tidak diatur.
 
+### Profil RAG hybrid untuk demo
+
+Layanan Python dapat dijalankan sebagai RAG yang menggabungkan tiga komponen:
+
+- **Embedding:** `paraphrase-multilingual-MiniLM-L12-v2` dari Sentence Transformers.
+- **Vector index:** FAISS `IndexFlatIP` dengan embedding ternormalisasi.
+- **Retriever:** skor gabungan TF-IDF karakter dan embedding, dengan `alpha: 0.5`.
+- **Generation:** Gemini API menerima pertanyaan dan FAQ hasil retrieval sebagai konteks.
+
+Profil ini dikonfigurasi terpisah di `chatbot-service/config_rag_hybrid.json`; `config_terbaik.json` tetap dipakai untuk konfigurasi TF-IDF pada tabel evaluasi di bawah. Threshold `0.35` pada profil hybrid adalah nilai awal, belum dikalibrasi dengan evaluasi khusus hybrid. Jika embedding atau FAISS tidak tersedia, kode dapat beralih ke retrieval TF-IDF; periksa log startup untuk memastikan embedding berhasil dimuat.
+
+Pasang dependensi dan jalankan layanan Python dari folder `ai-engineer/chatbot-service`:
+
+```powershell
+python -m pip install -r requirements.txt
+$env:CONFIG_PATH = (Resolve-Path .\config_rag_hybrid.json).Path
+$env:GEMINI_API_KEY = 'isi-api-key-di-environment-lokal'
+$env:GEMINI_MODEL = 'gemini-3.5-flash-lite'
+python -m uvicorn main:app --host 127.0.0.1 --port 8001
+```
+
+Di terminal backend terpisah, atur `RAG_CHATBOT_URL=http://127.0.0.1:8001/api/v1/chat`, lalu mulai ulang backend. Dengan itu, chat website diteruskan ke RAG Python; tanpa konfigurasi tersebut, website tetap memakai BM25 JavaScript. Jangan simpan API key di frontend atau Git.
+
 Sebelum pencarian, teks dinormalisasi melalui beberapa tahap:
 
 1. Menghapus URL dan tanda baca, lalu mengubah teks menjadi huruf kecil.
@@ -61,7 +84,7 @@ Data FAQ dan pertanyaan disusun oleh tim, bukan berasal dari percakapan pelangga
 
 Layanan Python mempunyai opsi generasi jawaban Gemini. Model menerima pertanyaan beserta konteks FAQ yang ditemukan; instruksi prompt membatasi jawaban pada konteks dan menyediakan contoh few-shot. Pemanggilan generatif dilewati untuk jawaban yang memuat URL. Jika API key tidak tersedia atau permintaan gagal, layanan kembali ke jawaban ekstraktif.
 
-Fitur Gemini tidak aktif pada backend website secara default. Sebelum demonstrasi, pastikan SDK `google-genai` tercantum dan terpasang dari `chatbot-service/requirements.txt`, model yang dikonfigurasi masih tersedia, serta `GEMINI_API_KEY` diatur hanya pada environment layanan Python. Jangan menaruh API key di frontend atau Git.
+Fitur Gemini tidak aktif pada backend website secara default; aktifkan dengan profil RAG hybrid di atas. SDK `google-genai` tercantum di `chatbot-service/requirements.txt`. `GEMINI_API_KEY` harus tersedia hanya pada environment layanan Python. Jangan menaruh API key di frontend atau Git.
 
 Pertanyaan di luar cakupan menerima alert, sedangkan pertanyaan usaha yang membutuhkan konfirmasi diteruskan ke Owner. Dataset workbook layanan Python memuat 18 contoh alert train dan 18 alert test; regression test JavaScript juga memeriksa routing alert. Angka evaluasi retrieval di atas tidak mengukur kualitas penolakan maupun generasi Gemini.
 

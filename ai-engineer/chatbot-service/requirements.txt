@@ -7,3 +7,4 @@ scikit-learn
 sentence-transformers
 Sastrawi
 faiss-cpu
+google-genai

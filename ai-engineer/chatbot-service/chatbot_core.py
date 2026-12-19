@@ -18,7 +18,7 @@ SHEET_SLANG, SHEET_ALERT = "Normalisasi_Slang", "Alert_Kondisi"
 
 EMB_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
 USE_EMBEDDING = os.getenv("USE_EMBEDDING", "1") == "1"   # isi 0 jika RAM hosting kecil
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 SEED = 42
 N_AUG = 4          # variasi otomatis per FAQ
 K_EVAL = 3
